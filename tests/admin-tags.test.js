@@ -53,3 +53,45 @@ test('запись сохраняет личные данные и не пере
   assert.equal(applyTagChanges([{ ...anime, shikimoriTags: ['Другие'] }], [change], 100)[0].shikimoriTags[0], 'Другие')
   assert.equal(applyTagChanges([{ ...anime, title: 'Изменённый' }], [change], 100)[0].shikimoriTags, undefined)
 })
+
+import { makeMetadataChange, applyMetadataChanges, matchesAniList, matchTags } from '../src/domain/adminTags.js'
+import { collectMetadata } from '../src/services/adminTags.js'
+
+test('AniList ID сам по себе недостаточен: названия должны совпасть', () => {
+  assert.equal(matchesAniList({ originalTitle: 'Steins;Gate' }, { title: { romaji: 'Steins;Gate' } }), true)
+  assert.equal(matchesAniList({ originalTitle: 'Monster' }, { title: { romaji: 'Monster Musume' } }), false)
+})
+
+test('фильтры тегов из разных источников комбинируются И / ИЛИ', () => {
+  const anime = { shikimoriTags: ['Романтика'], anilistTags: ['Time Manipulation'] }
+  const selected = [{ source: 'shikimoriTags', tag: 'Романтика' }, { source: 'anilistTags', tag: 'Time Manipulation' }]
+  assert.equal(matchTags(anime, selected), true)
+  assert.equal(matchTags({ shikimoriTags: ['Романтика'] }, selected), false)
+  assert.equal(matchTags({ shikimoriTags: ['Романтика'] }, selected, 'any'), true)
+})
+
+test('изменение описания сохраняет остальные поля и не затирает новые правки', () => {
+  const anime = { id: '1', title: 'Название', synopsis: 'старое', notes: 'личное' }
+  const change = makeMetadataChange(anime, { synopsis: 'новое' }, { id: '42' })
+  assert.equal(applyMetadataChanges([anime], [change], 20)[0].notes, 'личное')
+  assert.equal(applyMetadataChanges([{ ...anime, synopsis: 'ручная правка' }], [change], 20)[0].synopsis, 'ручная правка')
+})
+
+test('массовые данные сезонов заполняют только пустые значения', async () => {
+  const anime = { id: '1', title: 'Тайтл', shikiId: '42', seasons: [{ num: 1, episodes: 10, episodeDuration: 0, rewatchCount: 2 }] }
+  const response = { base: { id: '42', title: 'Тайтл', episodes: 12, duration: 24 } }
+  const result = await collectMetadata([anime], 'episodes', { delay: 0, related: async () => response })
+  assert.equal(result.changes[0].patch.seasons[0].episodes, 10)
+  assert.equal(result.changes[0].patch.seasons[0].episodeDuration, 24)
+  assert.equal(result.changes[0].patch.seasons[0].rewatchCount, 2)
+})
+
+test('теги AniList сохраняются отдельно и только при проверенном совпадении', async () => {
+  const anime = { id: '1', title: 'Монстр', shikiId: '19', genres: 'моё' }
+  const related = async () => ({ base: { id: '19', title: 'Монстр', originalTitle: 'Monster' } })
+  const good = await collectMetadata([anime], 'anilist', { delay: 0, related, anilist: async () => ({ idMal: 19, title: { romaji: 'Monster' }, tags: [{ name: 'Psychological' }] }) })
+  assert.deepEqual(good.changes[0].patch, { anilistTags: ['Psychological'] })
+  const bad = await collectMetadata([anime], 'anilist', { delay: 0, related, anilist: async () => ({ idMal: 19, title: { romaji: 'Other' }, tags: [{ name: 'Test' }] }) })
+  assert.equal(bad.changes.length, 0)
+  assert.equal(bad.skipped.length, 1)
+})
