@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export const ROUTES = ['home', 'list', 'criteria', 'benchmarks', 'stats']
+export const ROUTES = ['home', 'list', 'criteria', 'benchmarks', 'stats', 'admin']
 
 function readRoute() {
   const raw = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]

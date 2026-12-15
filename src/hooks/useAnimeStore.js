@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { loadAnimes, saveAnimes } from '../services/idb.js'
 import { isSeedFlagged, markSeedFlag, readMirror, requestPersistence, restoreIfEmpty, writeMirror } from '../services/persistence.js'
 import { normalizeAnime } from '../domain/anime.js'
+import { applyTagChanges } from '../domain/adminTags.js'
 import { serializeAnimes } from '../services/backup.js'
 
 const SNAPSHOT_KEY = 'animescorer_pre_vibe_snapshot'
@@ -129,6 +130,9 @@ export function useAnimeStore() {
 
   const replaceAll = useCallback((list) => commit(() => list), [commit])
 
+  // Обновляем только теги проверенных записей на актуальной версии коллекции.
+  const applyShikimoriTags = useCallback((changes) => commit((list) => applyTagChanges(list, changes)), [commit])
+
   // Пересчёт шкалы вайба: снимок → запись новой версии. Идёт одним коммитом.
   const migrateVibes = useCallback(async (list) => {
     snapshotBeforeMigration(listRef.current)
@@ -143,5 +147,5 @@ export function useAnimeStore() {
     setSeeded(false)
   }, [])
 
-  return { animes, status, error, restoredFrom, seeded, upsert, remove, replaceAll, clear, clearSeed, migrateVibes, mirror: readMirror() }
+  return { animes, status, error, restoredFrom, seeded, upsert, remove, replaceAll, applyShikimoriTags, clear, clearSeed, migrateVibes, mirror: readMirror() }
 }
