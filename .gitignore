@@ -1,0 +1,18 @@
+node_modules
+dist
+dist-local
+backups
+index.new.html
+.env*
+!.env.example
+*.local
+.wrangler
+.dev.vars*
+anime-scorer_*.json
+.DS_Store
+
+# Синхронизация с Google Drive: refresh token и состояние
+.sync-tokens.json
+backups/sync-state.json
+backups/before-sync-*.json
+backups/animescorer-sync.json

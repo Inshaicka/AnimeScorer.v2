@@ -1,0 +1,9 @@
+name = "animescorer-shiki"
+main = "index.js"
+compatibility_date = "2025-09-01"
+
+[vars]
+# Если shikimori.io недоступен, можно указать зеркало API:
+# SHIKI_API_URL = "https://shikimori.io/api/graphql"
+# Для отдельного фронтенда добавьте его точный origin через запятую, без завершающего /.
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"

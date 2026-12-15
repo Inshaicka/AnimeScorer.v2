@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnimeScorer — личный трекер аниме</title>
+<meta name="description" content="AnimeScorer — личный трекер аниме: оценка по четырём критериям, вайб-коэффициент, сезоны и заметки. Данные хранятся на вашем компьютере и синхронизируются в ваш собственный Google Drive.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #07080b; color: #e9ecf2;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 22px 72px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(140deg, #7c5cff, #22c1a5); font-weight: 800; font-size: 18px; color: #06070a;
+  }
+  .brand b { font-size: 18px; letter-spacing: -0.01em; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 16px; }
+  h2 { font-size: 20px; letter-spacing: -0.01em; margin: 40px 0 10px; }
+  p, li { color: #b8bfcd; }
+  a { color: #9d8bff; }
+  .lead { font-size: 18px; color: #cfd5e1; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+  .card { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); border-radius: 16px; padding: 18px 20px; margin: 18px 0; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 18px; }
+  code { background: rgba(255,255,255,.07); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
+  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; color: #7f8798; }
+  footer a { color: #9d8bff; }
+  .nav { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn { display: inline-block; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .btn-primary { background: #7c5cff; color: #fff; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,.16); color: #e9ecf2; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="logo">A</div><b>AnimeScorer</b></div>
+
+  <h1>Личный трекер аниме с честными оценками</h1>
+  <p class="lead">
+    AnimeScorer помогает записывать впечатления от просмотренного: оценка по четырём
+    критериям, «вайб-коэффициент», сезоны, заметки и статистика. Приложение работает
+    в браузере, хранит данные на вашем компьютере и — по желанию — синхронизирует их
+    через ваш собственный Google Drive.
+  </p>
+
+  <div class="grid">
+    <div class="card"><h3>Оценка по критериям</h3><p>Сюжет, персонажи, анимация и идея дают средний балл; итоговая оценка учитывает личный вайб.</p></div>
+    <div class="card"><h3>Сезоны и пересмотры</h3><p>Отдельные оценки и постеры для каждого сезона, учёт времени и пересмотров.</p></div>
+    <div class="card"><h3>Заметки</h3><p>Личные заметки к тайтлу хранятся только у вас и не покидают ваши устройства без вашего участия.</p></div>
+    <div class="card"><h3>Статистика</h3><p>Распределение оценок, жанры, время просмотра и сравнение тайтлов между собой.</p></div>
+  </div>
+
+  <h2>Как приложение работает с Google</h2>
+  <p>
+    Синхронизация — единственная функция, которая обращается к Google. Она использует
+    один узкий скоуп <code>drive.file</code>: приложение видит только те файлы, которые
+    создало само, и ничего больше в вашем Диске.
+  </p>
+  <ul>
+    <li>Файл базы создаётся в вашем собственном Drive, в папке <code>AnimeScorerSync</code>.</li>
+    <li>У приложения нет собственного сервера: данные не отправляются никуда, кроме вашего Диска.</li>
+    <li>Токен доступа хранится в файле на вашем компьютере, а не на чужом сервере.</li>
+    <li>Приложение не продаёт данные, не показывает рекламу и не использует их для обучения моделей.</li>
+  </ul>
+
+  <h2>Документы</h2>
+  <div class="nav">
+    <a class="btn btn-primary" href="privacy.html">Политика конфиденциальности</a>
+    <a class="btn btn-ghost" href="terms.html">Условия использования</a>
+  </div>
+
+  <footer>
+    AnimeScorer · личный проект для собственного использования.<br>
+    Используя Google API, приложение соблюдает
+    <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>,
+    включая требования Limited Use.
+  </footer>
+</div>
+</body>
+</html>
