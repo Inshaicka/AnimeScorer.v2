@@ -13,6 +13,7 @@ import { ListPage } from './pages/ListPage.jsx'
 import { CriteriaPage } from './pages/CriteriaPage.jsx'
 import { BenchmarksPage } from './pages/BenchmarksPage.jsx'
 import { StatsPage } from './pages/StatsPage.jsx'
+import { AdminPage } from './pages/AdminPage.jsx'
 import { AnimeDetail } from './components/collection/AnimeDetail.jsx'
 import { draftToAnime } from './domain/anime.js'
 import { buildStats } from './domain/stats.js'
@@ -31,7 +32,7 @@ function Shell() {
   const toast = useToast()
   const [route, navigate] = useHashRoute()
   const [theme, toggleTheme] = useTheme()
-  const { animes, status, error, restoredFrom, seeded, upsert, remove, replaceAll, clear, clearSeed, migrateVibes } = useAnimeStore()
+  const { animes, status, error, restoredFrom, seeded, upsert, remove, replaceAll, applyShikimoriTags, clear, clearSeed, migrateVibes } = useAnimeStore()
   // Синхронизация включается только в серверном режиме (localhost / домен):
   // в file:// локальный сервер недоступен, и молчаливых ошибок быть не должно.
   const sync = useSync({ animes, replaceAll, status, seed: seeded, onSeedCleared: clearSeed })
@@ -196,6 +197,7 @@ function Shell() {
           ) : null}
           {route === 'criteria' ? <CriteriaPage /> : null}
           {route === 'benchmarks' ? <BenchmarksPage animes={animes} onOpen={editAnime} /> : null}
+          {route === 'admin' ? <AdminPage animes={animes} onApply={applyShikimoriTags} /> : null}
           {route === 'stats' ? <StatsPage animes={animes} onOpen={onOpenFromStats} /> : null}
         </div>
       </main>

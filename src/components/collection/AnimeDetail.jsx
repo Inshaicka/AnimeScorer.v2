@@ -88,6 +88,13 @@ export function AnimeDetail({ anime, open, onClose, onEdit, onDelete, onBookmark
             </div>
           ) : null}
 
+          {Array.isArray(anime.shikimoriTags) && anime.shikimoriTags.length ? (
+            <div>
+              <div className="field-label !mb-1">Жанры Shikimori</div>
+              <div className="flex flex-wrap gap-1">{anime.shikimoriTags.map((tag) => <span key={tag} className="rounded-full border border-brand/20 bg-brand/5 px-2 py-0.5 text-[0.64rem] text-muted">{tag}</span>)}</div>
+            </div>
+          ) : null}
+
           {anime.seasons?.length ? (
             <div className="space-y-1">
               <div className="field-label !mb-1"><Clapperboard size={11} /> Сезоны</div>

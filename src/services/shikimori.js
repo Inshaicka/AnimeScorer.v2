@@ -171,11 +171,11 @@ async function proxyJson(path, body, signal) {
   return payload
 }
 
-export async function searchShikimori(query, { signal } = {}) {
+export async function searchShikimori(query, { signal, fresh = false } = {}) {
   const term = query.trim()
   if (!term) return []
   const key = term.toLowerCase()
-  const cached = readCache(SEARCH_PREFIX, key)
+  const cached = fresh ? null : readCache(SEARCH_PREFIX, key)
   if (cached) return cached
   const payload = await proxyJson('/graphql', { variables: { search: term } }, signal)
   if (!Array.isArray(payload?.data?.animes)) {
@@ -188,10 +188,10 @@ export async function searchShikimori(query, { signal } = {}) {
 
 // Тайтл + связанные сезоны (sequel/side_story/alternative…). Манга-адаптации
 // приходят с anime: null и просто отфильтровываются.
-export async function fetchRelatedSeasons(id, { signal } = {}) {
+export async function fetchRelatedSeasons(id, { signal, fresh = false } = {}) {
   const key = String(id).trim()
   if (!/^\d+$/.test(key)) throw new ShikimoriError('Нужен числовой id Shikimori.', { code: 'input' })
-  const cached = readCache(RELATED_PREFIX, key)
+  const cached = fresh ? null : readCache(RELATED_PREFIX, key)
   if (cached) return cached
   const payload = await proxyJson('/related', { id: key }, signal)
   const anime = payload?.data?.anime
