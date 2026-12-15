@@ -95,6 +95,13 @@ export function AnimeDetail({ anime, open, onClose, onEdit, onDelete, onBookmark
             </div>
           ) : null}
 
+          {Array.isArray(anime.anilistTags) && anime.anilistTags.length ? (
+            <div>
+              <div className="field-label !mb-1">Теги AniList</div>
+              <div className="flex flex-wrap gap-1">{anime.anilistTags.map((tag) => <span key={tag} className="rounded-full border border-sky/20 bg-sky/5 px-2 py-0.5 text-[0.64rem] text-muted">{tag}</span>)}</div>
+            </div>
+          ) : null}
+
           {anime.seasons?.length ? (
             <div className="space-y-1">
               <div className="field-label !mb-1"><Clapperboard size={11} /> Сезоны</div>

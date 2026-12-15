@@ -41,3 +41,37 @@ export function applyTagChanges(list, changes, timestamp = Date.now()) {
     return { ...anime, shikimoriTags: change.tags, updatedAt: timestamp }
   })
 }
+
+export function makeMetadataChange(anime, patch, source) {
+  const fields = Object.keys(patch).filter((key) => JSON.stringify(anime[key] ?? null) !== JSON.stringify(patch[key] ?? null))
+  if (!fields.length) return null
+  return {
+    id: anime.id, title: anime.title, identity: shikiIdentity(anime),
+    patch: Object.fromEntries(fields.map((key) => [key, patch[key]])),
+    previousFields: Object.fromEntries(fields.map((key) => [key, JSON.stringify(anime[key] ?? null)])),
+    matchedTitle: source?.title || anime.title, shikiId: source?.id || '',
+  }
+}
+
+export function applyMetadataChanges(list, changes, timestamp = Date.now()) {
+  const byId = new Map(changes.map((change) => [String(change.id), change]))
+  return list.map((anime) => {
+    const change = byId.get(String(anime.id))
+    if (!change || shikiIdentity(anime) !== change.identity ||
+      Object.entries(change.previousFields).some(([field, value]) => JSON.stringify(anime[field] ?? null) !== value)) return anime
+    return { ...anime, ...change.patch, updatedAt: timestamp }
+  })
+}
+
+// Полное совпадение одного из названий исходной записи с одним из названий AniList.
+export function matchesAniList(shiki, media) {
+  const expected = [shiki?.title, shiki?.originalTitle].map(normalized).filter(Boolean)
+  const actual = [media?.title?.romaji, media?.title?.english, media?.title?.native].map(normalized).filter(Boolean)
+  return expected.some((name) => actual.includes(name))
+}
+
+export function matchTags(anime, selected, mode = 'all') {
+  if (!selected.length) return true
+  const includes = ({ source, tag }) => Array.isArray(anime[source]) && anime[source].includes(tag)
+  return mode === 'any' ? selected.some(includes) : selected.every(includes)
+}
