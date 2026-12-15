@@ -41,8 +41,18 @@ export function StatsPage({ animes, onOpen }) {
             <StatCard icon={Trophy} label="Высший балл" value={withVibe ? displayScore(withVibe.avgScore) : '—'} sub={withVibe ? withVibe.title : '—'} accent="#f5c85c" />
           </div>
 
-          <div className="grid items-start gap-4 xl:grid-cols-2">
-            <section className="card p-4">
+          <section className="card p-4 sm:p-5">
+            <div className="mb-4 flex items-end justify-between gap-3">
+              <div>
+                <h2 className="font-display text-lg font-extrabold">Топ-3</h2>
+                <p className="mt-1 text-xs text-faint">По среднему баллу без вайба · нажмите на тайтл для деталей</p>
+              </div>
+              <span className="hidden font-display text-xs font-bold tracking-[0.2em] text-faint sm:block">01 — 03</span>
+            </div>
+            <Podium top={top} onOpen={onOpen} />
+          </section>
+
+          <section className="card p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-display text-[0.95rem] font-bold">Распределение оценок</h2>
@@ -61,16 +71,7 @@ export function StatsPage({ animes, onOpen }) {
                   ? 'Итоговые оценки: средний балл × вайб-коэффициент 1.0–1.5 (личный бонус, не выше 10).'
                   : 'Чистые средние баллы по четырём критериям, без влияния вайба.'}
               </p>
-            </section>
-
-            <section className="card p-4">
-              <div className="mb-3">
-                <h2 className="font-display text-[0.95rem] font-bold">Топ-3</h2>
-                <p className="text-[0.68rem] text-faint">По среднему баллу · нажмите на постер для деталей</p>
-              </div>
-              <Podium top={top} onOpen={onOpen} />
-            </section>
-          </div>
+          </section>
 
           <section className="card p-4">
             <div className="mb-3 flex items-center justify-between">
