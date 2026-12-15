@@ -166,6 +166,13 @@ async function openServer() {
 }
 
 async function checkUpdate() {
+  say('')
+  if (await portBusy()) {
+    say('  Порт 5199 занят. Сначала закройте сервер приложения и повторите.')
+    await pause()
+    return
+  }
+  say('  Проверяю обновления на GitHub. Изменённые файлы сохраняются в backups.')
   await run(process.execPath, [path.join(root, 'tools', 'update.mjs')])
   await pause()
 }
