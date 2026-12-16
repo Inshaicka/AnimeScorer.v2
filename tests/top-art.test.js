@@ -17,3 +17,22 @@ test('старые записи без ID распознаются по точн
   assert.equal(topArtKey({ title: 'Monster Musume' }), null)
   assert.equal(topArtKey({ title: 'Другое аниме' }), null)
 })
+
+test('новые арты привязаны к тайтлам, а не к месту в топе', () => {
+  const cases = [
+    ['Твоя апрельская ложь', 'april', '23273'],
+    ['Евангелион', 'evangelion', '30'],
+    ['Киберпанк: Бегущие по краю', 'cyberpunk', '42310'],
+    ['Код Гиас: Восставший Лелуш', 'geass', '1575'],
+    ['Моб Психо 100', 'mob', '32182'],
+    ['Хантер × Хантер', 'hunter', '11061'],
+    ['Форма голоса', 'silent', '28851'],
+  ]
+  for (const [title, expected, id] of cases) {
+    assert.equal(topArtKey({ title }), expected, title)
+    assert.equal(topArtKey({ seasons: [{ shikiId: id }] }), expected, id)
+  }
+  assert.equal(topArtKey({ title: 'Свадьба светлячков' }), 'firefly')
+  assert.equal(topArtKey({ title: 'Hotaru no Yomeiri' }), 'firefly')
+  assert.equal(topArtKey({ title: 'Моб Психо 100 II' }), null)
+})
