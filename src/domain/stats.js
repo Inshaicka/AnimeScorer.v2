@@ -1,4 +1,5 @@
 import { numeric } from './statsNumbers.js'
+import { topArtKey } from './topArt.js'
 import { watchTime, totalEpisodes, totalRewatches } from './time.js'
 
 export function buildStats(list) {
@@ -58,4 +59,12 @@ export function topThree(list) {
   return [...list]
     .sort((a, b) => numeric(b.avgScore) - numeric(a.avgScore) || numeric(b.finalScore) - numeric(a.finalScore))
     .slice(0, 3)
+}
+
+// В рейтинг попадают только тайтлы с готовым артом и средним баллом строго выше 9.
+// Никакого искусственного лимита: новые арты добавятся по мере готовности.
+export function illustratedLeaders(list) {
+  return [...list]
+    .filter((anime) => numeric(anime.avgScore) > 9 && topArtKey(anime))
+    .sort((a, b) => numeric(b.avgScore) - numeric(a.avgScore) || numeric(b.finalScore) - numeric(a.finalScore))
 }

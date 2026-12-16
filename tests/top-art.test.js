@@ -36,3 +36,29 @@ test('новые арты привязаны к тайтлам, а не к ме�
   assert.equal(topArtKey({ title: 'Hotaru no Yomeiri' }), 'firefly')
   assert.equal(topArtKey({ title: 'Моб Психо 100 II' }), null)
 })
+
+import { illustratedLeaders, topThree } from '../src/domain/stats.js'
+
+test('рейтинг содержит все работы с артами и средним строго выше 9', () => {
+  const names = ['Монстр', 'Фрирен', 'Врата Штейна', 'Твоя апрельская ложь', 'Евангелион',
+    'Киберпанк: Бегущие по краю', 'Код Гиас', 'Моб Психо 100', 'Хантер × Хантер',
+    'Форма голоса', 'Свадьба светлячков']
+  const list = names.map((title, index) => ({ id: String(index), title, avgScore: 9.1 + index * 0.05, finalScore: 10 }))
+  list.push({ id: 'no-art', title: 'Пока без арта', avgScore: 10, finalScore: 10 })
+  list.push({ id: 'at-nine', title: 'Монстр', avgScore: 9, finalScore: 10 })
+  const result = illustratedLeaders(list)
+  assert.equal(result.length, 11)
+  assert.equal(result[0].title, 'Свадьба светлячков')
+  assert.equal(result.at(-1).title, 'Монстр')
+  assert.equal(result.some((item) => item.id === 'at-nine' || item.id === 'no-art'), false)
+})
+
+test('при равном среднем учитывается итог с вайбом; статистический максимум считает всю коллекцию', () => {
+  const list = [
+    { id: 'a', title: 'Монстр', avgScore: 9.5, finalScore: 9.6 },
+    { id: 'b', title: 'Фрирен', avgScore: 9.5, finalScore: 9.8 },
+    { id: 'c', title: 'Без арта', avgScore: 10, finalScore: 10 },
+  ]
+  assert.deepEqual(illustratedLeaders(list).map((anime) => anime.id), ['b', 'a'])
+  assert.equal(topThree(list)[0].id, 'c')
+})

@@ -5,7 +5,7 @@ import { EmptyState } from '../components/ui/EmptyState.jsx'
 import { Histogram, GenreBars } from '../components/charts/Histogram.jsx'
 import { Podium } from '../components/charts/Podium.jsx'
 import { SegmentedControl } from '../components/ui/Controls.jsx'
-import { buildStats, distribution, genreCounts, topThree } from '../domain/stats.js'
+import { buildStats, distribution, genreCounts, topThree, illustratedLeaders } from '../domain/stats.js'
 import { displayScore } from '../domain/scoring.js'
 import { formatMinutes } from '../domain/time.js'
 import { pluralize } from '../lib/utils.js'
@@ -14,8 +14,8 @@ export function StatsPage({ animes, onOpen }) {
   const stats = buildStats(animes)
   const buckets = distribution(animes, mode)
   const genres = genreCounts(animes)
-  const top = topThree(animes)
-  const withVibe = top[0]
+  const top = illustratedLeaders(animes)
+  const withVibe = topThree(animes)[0]
 
   return (
     <div className="anim-page">
@@ -44,10 +44,10 @@ export function StatsPage({ animes, onOpen }) {
           <section className="card p-4 sm:p-5">
             <div className="mb-4 flex items-end justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-extrabold">Топ-3</h2>
-                <p className="mt-1 text-xs text-faint">По среднему баллу без вайба · нажмите на тайтл для деталей</p>
+                <h2 className="font-display text-lg font-extrabold">Топ-{top.length}</h2>
+                <p className="mt-1 text-xs text-faint">Средний балл выше 9 · тайтлы с готовыми артами · нажмите для деталей</p>
               </div>
-              <span className="hidden font-display text-xs font-bold tracking-[0.2em] text-faint sm:block">01 — 03</span>
+              <span className="hidden font-display text-xs font-bold tracking-[0.2em] text-faint sm:block">{top.length ? `01 — ${String(top.length).padStart(2, '0')}` : '—'}</span>
             </div>
             <Podium top={top} onOpen={onOpen} />
           </section>
