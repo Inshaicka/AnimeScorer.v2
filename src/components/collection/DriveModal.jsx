@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ExternalLink, Cloud, CloudUpload, LoaderCircle, ShieldCheck, ShieldAlert, CircleCheck, FolderOpen, RefreshCw, LogOut } from 'lucide-react'
 import { Modal } from '../ui/Modal.jsx'
 import { uploadBackup } from '../../services/drive.js'
-import { buildCloudExport, countNotes, exportFilename } from '../../services/backup.js'
+import { serializeAnimes, exportFilename } from '../../services/backup.js'
 import { dateStamp } from '../../lib/utils.js'
 
 const TOKEN_KEY = 'animescorer_drive_token'
@@ -11,7 +11,6 @@ const LAST_BACKUP_KEY = 'lastDriveBackup'
 export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, sync }) {
   const [token, setToken] = useState('')
   const [remember, setRemember] = useState(false)
-  const [includePosters, setIncludePosters] = useState(false)
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState(null)
   const [result, setResult] = useState(null)
@@ -25,8 +24,15 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
     setStatus('idle')
     setMessage(null)
     setResult(null)
-    sync?.refreshStatus?.().then((next) => setSyncStatus(next)).catch(() => {})
-  }, [open, sync])
+  }, [open])
+
+  const refreshStatus = sync?.refreshStatus
+  useEffect(() => {
+    if (!open || !refreshStatus) return
+    let active = true
+    refreshStatus().then((next) => { if (active) setSyncStatus(next) }).catch(() => {})
+    return () => { active = false }
+  }, [open, refreshStatus])
 
   // Ручная загрузка остаётся только как аварийный путь: основной способ —
   // автосинхронизация ниже. Playground больше не нужен.
@@ -41,7 +47,7 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
     try {
       await onBeforeUpload?.()
       const filename = exportFilename()
-      const json = JSON.stringify(buildCloudExport(animes, { includePosters }), null, 2)
+      const json = serializeAnimes(animes)
       const file = await uploadBackup({ token: clean, filename, json })
       if (remember) localStorage.setItem(TOKEN_KEY, clean)
       else localStorage.removeItem(TOKEN_KEY)
@@ -56,8 +62,7 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
   }
 
   const count = animes.length
-  const notesCount = countNotes(animes)
-  const size = Math.round(JSON.stringify(buildCloudExport(animes, { includePosters })).length / 1024)
+  const size = Math.round(new Blob([serializeAnimes(animes)]).size / 1024)
   const signedIn = Boolean(syncStatus?.signedIn)
   const configured = Boolean(syncStatus?.configured)
   const isFileMode = typeof location !== 'undefined' && location.protocol === 'file:'
@@ -67,7 +72,7 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
       open={open}
       onClose={onClose}
       title="Google Drive"
-      subtitle="Автоматическая синхронизация всей базы — без токенов в браузере."
+      subtitle="Ручная загрузка полной копии или автоматическая синхронизация."
       icon={Cloud}
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -131,12 +136,12 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
         </div>
 
         <details className="rounded-2xl border border-line bg-black/[0.06] p-3 light:bg-white/40">
-          <summary className="cursor-pointer text-[0.76rem] font-medium text-muted">Аварийный бэкап вручную (OAuth Playground)</summary>
+          <summary className="cursor-pointer text-[0.76rem] font-medium text-muted">Ручная копия в Google Drive (OAuth Playground)</summary>
           <div className="mt-2 space-y-2.5">
             <p className="text-[0.7rem] leading-relaxed text-muted">
-              Нужен, только если синхронизация не настроена. Откройте OAuth 2.0 Playground, выдайте
+              Для ручной загрузки откройте OAuth 2.0 Playground, выдайте
               <code className="mx-1 rounded bg-white/8 px-1">https://www.googleapis.com/auth/drive.file</code>,
-              обменяйте код на token и вставьте его ниже. Копия без заметок.
+              обменяйте код на token и вставьте его ниже. Загружается полный JSON, включая заметки и постеры.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <a href="https://developers.google.com/oauthplayground/" target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-0.5 text-[0.7rem] font-medium text-brand hover:underline">
@@ -159,10 +164,7 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="h-3.5 w-3.5 accent-[var(--brand)]" />
               Запомнить токен (действует ~1 час)
             </label>
-            <label className="flex cursor-pointer items-start gap-2 text-[0.72rem]">
-              <input type="checkbox" checked={includePosters} onChange={(event) => setIncludePosters(event.target.checked)} className="mt-0.5 h-3.5 w-3.5 accent-[var(--brand)]" />
-              <span>Включить base64-постеры <span className="block text-[0.66rem] text-faint">~{size} КБ · заметки не уходят</span></span>
-            </label>
+            <p className="text-[0.7rem] text-muted">Полная копия: заметки, описания, жанры, теги и постеры · ~{size} КБ. Все эти данные будут доступны в вашем Google Drive.</p>
             <button className="btn btn-soft !text-[0.76rem]" onClick={backup} disabled={status === 'loading'}>
               {status === 'loading' ? <LoaderCircle size={14} className="animate-spin" /> : <CloudUpload size={14} />}
               {status === 'loading' ? 'Загружаем…' : 'Загрузить копию'}
@@ -184,7 +186,6 @@ export function DriveModal({ open, onClose, animes, onSuccess, onBeforeUpload, s
                 ) : null}
               </div>
             ) : null}
-            {notesCount ? <p className="text-[0.64rem] text-faint">В базе {notesCount} заметок — в ручную копию они не попадают.</p> : null}
           </div>
         </details>
       </div>
