@@ -4,11 +4,13 @@ import { X } from 'lucide-react'
 
 export function Modal({ open, onClose, title, subtitle, icon: Icon, children, footer, size = 'md' }) {
   const panelRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
   useEffect(() => {
     if (!open) return
     const previous = document.activeElement
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose?.()
+      if (event.key === 'Escape') onCloseRef.current?.()
       if (event.key === 'Tab' && panelRef.current) {
         const focusables = panelRef.current.querySelectorAll(
           'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])',
@@ -37,7 +39,7 @@ export function Modal({ open, onClose, title, subtitle, icon: Icon, children, fo
       clearTimeout(timer)
       if (previous instanceof HTMLElement) previous.focus()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
   const widths = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' }
