@@ -135,8 +135,8 @@ export function NotesEditor({ value, onChange, disabled = false, syncing = false
   )
 
   return (
-    <div ref={wrapRef} className="overflow-hidden rounded-2xl border border-line bg-bg-soft/60">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-line bg-black/10 px-2 py-1.5">
+    <div ref={wrapRef} className="rounded-2xl border border-line bg-bg-soft/60">
+      <div className="relative z-10 flex flex-wrap items-center gap-0.5 rounded-t-2xl border-b border-line bg-black/10 px-2 py-1.5">
         {tool('Жирный', Bold, () => editor.chain().focus().toggleBold().run(), active('bold'))}
         {tool('Курсив', Italic, () => editor.chain().focus().toggleItalic().run(), active('italic'))}
         {tool('Подчёркнутый', Underline, () => editor.chain().focus().toggleUnderline().run(), active('underline'))}
@@ -159,6 +159,7 @@ export function NotesEditor({ value, onChange, disabled = false, syncing = false
                 <button
                   key={size.value}
                   type="button"
+                  onMouseDown={keepSelection}
                   onClick={() => { applyStyle({ fontSize: size.value }); setSizesOpen(false) }}
                   className={cn('flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-white/[0.06]', currentSize === size.value && 'text-brand')}
                 >
@@ -189,7 +190,8 @@ export function NotesEditor({ value, onChange, disabled = false, syncing = false
                   type="button"
                   title={color.label}
                   aria-label={`Маркер: ${color.label}`}
-                  onClick={() => { editor.chain().focus().toggleHighlight({ color: color.value }).run(); setColorsOpen(false) }}
+                  onMouseDown={keepSelection}
+                  onClick={() => { editor.chain().focus().setHighlight({ color: color.value }).run(); setColorsOpen(false) }}
                   className="h-6 w-6 rounded-full border border-black/20 transition hover:scale-110"
                   style={{ background: color.value }}
                 />
@@ -197,6 +199,7 @@ export function NotesEditor({ value, onChange, disabled = false, syncing = false
               <button
                 type="button"
                 title="Убрать маркер"
+                onMouseDown={keepSelection}
                 onClick={() => { editor.chain().focus().unsetHighlight().run(); setColorsOpen(false) }}
                 className="ml-0.5 rounded-lg px-2 py-1 text-[0.68rem] text-muted hover:text-ink"
               >
@@ -212,7 +215,7 @@ export function NotesEditor({ value, onChange, disabled = false, syncing = false
           Вставка — только текстом
         </span>
       </div>
-      <div className="notes-editor relative" onClick={() => editor.chain().focus().run()}>
+      <div className="notes-editor relative" onClick={(event) => { if (event.target === event.currentTarget) editor.chain().focus('end').run() }}>
         {editor.isEmpty ? (
           <div className="pointer-events-none absolute left-4 top-3.5 text-sm text-faint">
             Приватные заметки: спойлеры, эмоции, зацепки для пересмотра…

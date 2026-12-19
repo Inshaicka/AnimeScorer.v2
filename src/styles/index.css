@@ -275,6 +275,9 @@ input[type='range'].range-vibe { --range-color: #f0a94a; }
 }
 .note-html b, .note-html strong { font-weight: 700; color: var(--ink); }
 .note-html a { color: var(--brand); text-decoration: underline; }
+/* Светлый маркер должен читаться и в тёмной, и в светлой теме. */
+.notes-editor .tiptap mark, .note-html mark { color: #171923 !important; border-radius: 0.15em; padding: 0.04em 0; }
+.notes-editor .tiptap mark strong, .note-html mark strong { color: inherit; }
 
 /* ── Motion ───────────────────────────────────────────────── */
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
