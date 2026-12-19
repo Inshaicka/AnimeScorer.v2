@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify'
 
-const NOTE_TAGS = ['p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'span', 'ul', 'ol', 'li', 'blockquote', 'a', 'h1', 'h2', 'h3']
-const NOTE_ATTR = ['style', 'href', 'target', 'rel', 'class']
+const NOTE_TAGS = ['p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'span', 'ul', 'ol', 'li', 'blockquote', 'a', 'h1', 'h2', 'h3', 'mark']
+const NOTE_ATTR = ['style', 'href', 'target', 'rel', 'class', 'data-color']
 
 export function sanitizeNote(html) {
   if (!html) return ''
